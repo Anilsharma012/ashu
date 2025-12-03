@@ -456,7 +456,6 @@ export default function PostProperty() {
 
       // If _id is missing, try to fetch it
       if (!subcatId && selectedSubcat) {
-        console.warn("Subcategory _id is missing, attempting to fetch...");
         subcatId = await fetchSubcategoryDetails(
           formData.propertyType,
           formData.subCategory,
@@ -472,9 +471,6 @@ export default function PostProperty() {
       if (subcatId) {
         await doFetchMiniSubcategories(subcatId);
       } else {
-        console.warn(
-          "Unable to determine subcategory ID, skipping mini-subcategories",
-        );
         setMiniSubcategories([]);
       }
     };
