@@ -1374,7 +1374,13 @@ export default function PostProperty() {
                     {!has(formData.miniSubcategorySlug) &&
                       miniSubcategories.length > 0 && (
                         <p className="text-red-500 text-xs mt-1">
-                          Please select a commercial type
+                          Please select a{" "}
+                          {formData.subCategory === "commercial"
+                            ? "commercial"
+                            : formData.subCategory === "agricultural"
+                              ? "agricultural"
+                              : "property"}{" "}
+                          type
                         </p>
                       )}
                   </div>
