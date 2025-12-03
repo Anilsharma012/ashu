@@ -174,8 +174,20 @@ export default function Rent() {
   ];
 
   const handleSubcategoryClick = (subcategory: Subcategory) => {
-    // Navigate with category filter for rent
-    navigate(`/rent/${subcategory.slug}?category=rent&priceType=rent`);
+    // For special categories that have their own dedicated pages with mini-subcategories
+    const specialCategories: Record<string, string> = {
+      commercial: "/commercial",
+      agricultural: "/agricultural",
+      "co-living": "/co-living",
+      "pg-co-living": "/pg-co-living",
+    };
+
+    if (specialCategories[subcategory.slug]) {
+      navigate(specialCategories[subcategory.slug]);
+    } else {
+      // Navigate with category filter for rent
+      navigate(`/rent/${subcategory.slug}?category=rent&priceType=rent`);
+    }
   };
 
   if (loading) {

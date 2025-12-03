@@ -1079,6 +1079,11 @@ export function createServer() {
     requireAdmin,
     getMiniSubcategoriesWithCounts,
   );
+  // Public endpoint for getting mini-subcategories with counts (for property posting forms)
+  app.get(
+    "/api/mini-subcategories/:subcategoryId/with-counts",
+    getMiniSubcategoriesWithCounts,
+  );
   app.post(
     "/api/admin/mini-subcategories",
     authenticateToken,

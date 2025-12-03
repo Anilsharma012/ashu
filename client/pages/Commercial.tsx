@@ -26,7 +26,9 @@ interface Subcategory {
 
 export default function Commercial() {
   const navigate = useNavigate();
-  const [miniSubcategories, setMiniSubcategories] = useState<MiniSubcategory[]>([]);
+  const [miniSubcategories, setMiniSubcategories] = useState<MiniSubcategory[]>(
+    [],
+  );
   const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
@@ -40,7 +42,9 @@ export default function Commercial() {
       setLoading(true);
 
       // First try to fetch the commercial category with subcategories
-      const catResponse = await fetch("/api/categories/commercial?withSub=true");
+      const catResponse = await fetch(
+        "/api/categories/commercial?withSub=true",
+      );
 
       if (catResponse.ok) {
         const catData = await catResponse.json();
@@ -81,7 +85,9 @@ export default function Commercial() {
     }
   };
 
-  const fetchMiniSubcategoriesForSubcategory = async (subcategoryId: string) => {
+  const fetchMiniSubcategoriesForSubcategory = async (
+    subcategoryId: string,
+  ) => {
     try {
       const response = await fetch(
         `/api/admin/mini-subcategories/${subcategoryId}/with-counts`,
@@ -148,9 +154,7 @@ export default function Commercial() {
   ];
 
   const handleMiniClick = (mini: MiniSubcategory) => {
-    navigate(
-      `/listings?category=commercial&miniSubcategory=${mini.slug}`,
-    );
+    navigate(`/commercial/${mini.slug}`);
   };
 
   if (loading) {
