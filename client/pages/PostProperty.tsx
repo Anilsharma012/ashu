@@ -158,6 +158,7 @@ async function fetchDynamicCategories(): Promise<NormalizedCategory[]> {
               .map((sc: any) => {
                 if (typeof sc === "string") return { name: sc, slug: sc };
                 return {
+                  _id: sc?._id,
                   name: sc?.name ?? sc?.label ?? "",
                   slug: sc?.slug ?? sc?.value ?? "",
                   isActive: sc?.isActive,
@@ -167,6 +168,7 @@ async function fetchDynamicCategories(): Promise<NormalizedCategory[]> {
           } else if (Array.isArray(item?.children)) {
             subs = item.children
               .map((sc: any) => ({
+                _id: sc?._id,
                 name: sc?.name ?? sc?.label ?? "",
                 slug: sc?.slug ?? sc?.value ?? "",
                 isActive: sc?.isActive,
