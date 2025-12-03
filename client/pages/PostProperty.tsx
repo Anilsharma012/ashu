@@ -348,9 +348,9 @@ export default function PostProperty() {
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
-        // Fetch mini-subcategories using authenticated API client
+        // Fetch mini-subcategories using public endpoint (no auth required)
         const data = await api.get(
-          `admin/mini-subcategories?subcategoryId=${formData.subCategory}`,
+          `mini-subcategories/${formData.subCategory}/with-counts`,
         );
 
         if (data?.data && Array.isArray(data.data)) {
