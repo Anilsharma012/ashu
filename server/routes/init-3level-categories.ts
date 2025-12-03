@@ -62,6 +62,53 @@ const seedCategories: CategoryData[] = [
           },
         ],
       },
+      {
+        name: "Agricultural",
+        slug: "agricultural",
+        description: "Agricultural lands and farming properties for purchase",
+        miniSubcategories: [
+          {
+            name: "Agricultural Land",
+            slug: "agricultural-land",
+            description: "Vacant agricultural land for cultivation",
+          },
+          {
+            name: "Farmhouse with Land",
+            slug: "farmhouse-with-land",
+            description: "Farmhouses with surrounding agricultural land",
+          },
+          {
+            name: "Orchard/Plantation",
+            slug: "orchard-plantation",
+            description: "Fruit orchards and tree plantations",
+          },
+          {
+            name: "Dairy Farm",
+            slug: "dairy-farm",
+            description: "Dairy farming properties with facilities",
+          },
+          {
+            name: "Poultry Farm",
+            slug: "poultry-farm",
+            description: "Poultry farming properties and units",
+          },
+          {
+            name: "Fish/Prawn Farm",
+            slug: "fish-prawn-farm",
+            description: "Aquaculture and fish farming properties",
+          },
+          {
+            name: "Polyhouse/Greenhouse",
+            slug: "polyhouse-greenhouse",
+            description: "Protected cultivation structures",
+          },
+          {
+            name: "Pasture/Grazing Land",
+            slug: "pasture-grazing-land",
+            description: "Land for cattle grazing and pasturing",
+          },
+        ],
+      },
     ],
   },
   {
