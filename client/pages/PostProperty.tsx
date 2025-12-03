@@ -1328,12 +1328,15 @@ export default function PostProperty() {
                 </div>
               )}
 
-              {/* Mini Sub Category (Dynamic - only for Commercial) */}
-              {formData.subCategory === "commercial" &&
-                miniSubcategories.length > 0 && (
+              {/* Mini Sub Category (Dynamic - for any subcategory with mini-subcategories) */}
+              {miniSubcategories.length > 0 && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Commercial Type *
+                      {formData.subCategory === "commercial"
+                        ? "Commercial Type"
+                        : formData.subCategory === "agricultural"
+                          ? "Agricultural Type"
+                          : "Property Type"} *
                     </label>
                     <Select
                       value={formData.miniSubcategorySlug || ""}
