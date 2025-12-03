@@ -185,6 +185,7 @@ export default function Rent() {
     const specialCategories: Record<string, string> = {
       commercial: "/commercial",
       agricultural: "/agricultural",
+      agriculture: "/agricultural",
       "co-living": "/co-living",
       "pg-co-living": "/pg-co-living",
     };
