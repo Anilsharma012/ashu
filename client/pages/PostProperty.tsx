@@ -1329,11 +1329,11 @@ export default function PostProperty() {
                 </div>
               )}
 
-              {/* Mini Sub Category (Dynamic - only if available) */}
-              {formData.subCategory && miniSubcategories.length > 0 && (
+              {/* Mini Sub Category (Dynamic - only for Commercial) */}
+              {formData.subCategory === "commercial" && miniSubcategories.length > 0 && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {miniSubcategories.length > 0 ? "Type *" : "Type (optional)"}
+                    Commercial Type *
                   </label>
                   <Select
                     value={formData.miniSubcategorySlug || ""}
@@ -1355,7 +1355,7 @@ export default function PostProperty() {
                           miniLoading
                             ? "Loading types..."
                             : miniSubcategories.length
-                              ? "Select type"
+                              ? "Select commercial type"
                               : "No types available"
                         }
                       />
@@ -1371,7 +1371,7 @@ export default function PostProperty() {
                   {!has(formData.miniSubcategorySlug) &&
                     miniSubcategories.length > 0 && (
                       <p className="text-red-500 text-xs mt-1">
-                        Please select a type
+                        Please select a commercial type
                       </p>
                     )}
                 </div>
