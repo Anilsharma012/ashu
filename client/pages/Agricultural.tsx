@@ -84,7 +84,7 @@ export default function Agricultural() {
   const fetchMiniSubcategoriesForSubcategory = async (subcategoryId: string) => {
     try {
       const response = await fetch(
-        `/api/admin/mini-subcategories/${subcategoryId}/with-counts`,
+        `/api/mini-subcategories/${subcategoryId}/with-counts`,
       );
 
       if (response.ok) {
