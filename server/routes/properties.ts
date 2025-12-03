@@ -191,6 +191,7 @@ export const getProperties: RequestHandler = async (req, res) => {
 
     // --- 4) Sub-category and other filters ---
     if (subCategory) filter.subCategory = norm(subCategory);
+    if (miniSubcategoryId) filter.miniSubcategoryId = miniSubcategoryId;
     if (priceType) filter.priceType = norm(priceType);
 
     // Premium/Featured properties filter
