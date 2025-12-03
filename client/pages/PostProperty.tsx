@@ -370,26 +370,22 @@ export default function PostProperty() {
     }
 
     // Find the subcategory _id from available subcategories
-    const selectedSubcat = availableSubcats.find(
+    let selectedSubcat = availableSubcats.find(
       (sc) => sc.slug === formData.subCategory,
     );
 
-    if (!selectedSubcat || !selectedSubcat._id) {
-      setMiniSubcategories([]);
-      return;
-    }
-
-    const fetchMiniSubcategories = async () => {
+    // Helper function to fetch mini-subcategories by ID
+    const doFetchMiniSubcategories = async (subcatId: string) => {
       try {
         setMiniLoading(true);
         console.log(
           "Fetching mini-subcategories for subcategory ID:",
-          selectedSubcat._id,
+          subcatId,
         );
 
         // Fetch mini-subcategories using public endpoint (no auth required)
         const response = await fetch(
-          `/api/mini-subcategories/${selectedSubcat._id}/with-counts`,
+          `/api/mini-subcategories/${subcatId}/with-counts`,
           {
             method: "GET",
             credentials: "include",
@@ -436,8 +432,81 @@ export default function PostProperty() {
       }
     };
 
+    // Helper function to fetch subcategory with full details including _id
+    const fetchSubcategoryDetails = async (
+      categorySlug: string,
+      subcatSlug: string,
+    ): Promise<string | null> => {
+      try {
+        console.log(
+          `Fetching subcategory details for ${categorySlug}/${subcatSlug}`,
+        );
+        const response = await fetch(
+          `/api/categories/${categorySlug}?withSub=true`,
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (response.ok) {
+          const categoryData = await response.json();
+          const data = categoryData?.data || categoryData;
+
+          if (data && Array.isArray(data.subcategories)) {
+            const foundSubcat = data.subcategories.find(
+              (sc: any) => sc.slug === subcatSlug,
+            );
+            if (foundSubcat && foundSubcat._id) {
+              console.log(
+                "Found subcategory _id:",
+                foundSubcat._id,
+                "for slug:",
+                subcatSlug,
+              );
+              return foundSubcat._id;
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("Failed to fetch subcategory details:", error);
+      }
+      return null;
+    };
+
+    const fetchMiniSubcategories = async () => {
+      let subcatId = selectedSubcat?._id;
+
+      // If _id is missing, try to fetch it
+      if (!subcatId && selectedSubcat) {
+        console.warn("Subcategory _id is missing, attempting to fetch...");
+        subcatId = await fetchSubcategoryDetails(
+          formData.propertyType,
+          formData.subCategory,
+        );
+
+        if (subcatId) {
+          // Update selectedSubcat with the fetched _id
+          selectedSubcat = { ...selectedSubcat, _id: subcatId };
+        }
+      }
+
+      // If we have a valid _id, fetch mini-subcategories
+      if (subcatId) {
+        await doFetchMiniSubcategories(subcatId);
+      } else {
+        console.warn(
+          "Unable to determine subcategory ID, skipping mini-subcategories",
+        );
+        setMiniSubcategories([]);
+      }
+    };
+
     fetchMiniSubcategories();
-  }, [formData.subCategory, availableSubcats]);
+  }, [formData.subCategory, formData.propertyType, availableSubcats]);
 
   // Fetch recommended properties by area
   useEffect(() => {
