@@ -126,7 +126,7 @@ export default function Rent() {
 
   /**
    * Fallback subcategories for rent page
-   * Residential properties for rent
+   * Residential and agricultural properties for rent
    */
   const getFallbackSubcategories = (): Subcategory[] => [
     {
@@ -169,6 +169,13 @@ export default function Rent() {
       name: "Independent House",
       slug: "house",
       description: "Independent houses",
+      count: 0,
+    },
+    {
+      id: "agricultural",
+      name: "Agricultural",
+      slug: "agricultural",
+      description: "Agricultural lands and farming properties",
       count: 0,
     },
   ];
