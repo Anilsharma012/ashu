@@ -26,7 +26,9 @@ interface Subcategory {
 
 export default function Agricultural() {
   const navigate = useNavigate();
-  const [miniSubcategories, setMiniSubcategories] = useState<MiniSubcategory[]>([]);
+  const [miniSubcategories, setMiniSubcategories] = useState<MiniSubcategory[]>(
+    [],
+  );
   const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
@@ -40,7 +42,9 @@ export default function Agricultural() {
       setLoading(true);
 
       // First try to fetch the agricultural category with subcategories
-      const catResponse = await fetch("/api/categories/agricultural?withSub=true");
+      const catResponse = await fetch(
+        "/api/categories/agricultural?withSub=true",
+      );
 
       if (catResponse.ok) {
         const catData = await catResponse.json();
@@ -81,10 +85,12 @@ export default function Agricultural() {
     }
   };
 
-  const fetchMiniSubcategoriesForSubcategory = async (subcategoryId: string) => {
+  const fetchMiniSubcategoriesForSubcategory = async (
+    subcategoryId: string,
+  ) => {
     try {
       const response = await fetch(
-        `/api/admin/mini-subcategories/${subcategoryId}/with-counts`,
+        `/api/mini-subcategories/${subcategoryId}/with-counts`,
       );
 
       if (response.ok) {
@@ -162,9 +168,7 @@ export default function Agricultural() {
   ];
 
   const handleMiniClick = (mini: MiniSubcategory) => {
-    navigate(
-      `/listings?category=agricultural&miniSubcategory=${mini.slug}`,
-    );
+    navigate(`/listings?category=agricultural&miniSubcategory=${mini.slug}`);
   };
 
   if (loading) {

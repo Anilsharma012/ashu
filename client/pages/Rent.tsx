@@ -126,7 +126,7 @@ export default function Rent() {
 
   /**
    * Fallback subcategories for rent page
-   * Residential properties for rent
+   * Residential and agricultural properties for rent
    */
   const getFallbackSubcategories = (): Subcategory[] => [
     {
@@ -171,6 +171,13 @@ export default function Rent() {
       description: "Independent houses",
       count: 0,
     },
+    {
+      id: "agricultural",
+      name: "Agricultural",
+      slug: "agricultural",
+      description: "Agricultural lands and farming properties",
+      count: 0,
+    },
   ];
 
   const handleSubcategoryClick = (subcategory: Subcategory) => {
@@ -178,6 +185,7 @@ export default function Rent() {
     const specialCategories: Record<string, string> = {
       commercial: "/commercial",
       agricultural: "/agricultural",
+      agriculture: "/agricultural",
       "co-living": "/co-living",
       "pg-co-living": "/pg-co-living",
     };

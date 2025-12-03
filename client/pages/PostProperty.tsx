@@ -655,7 +655,11 @@ export default function PostProperty() {
         if (!hasBasic) return false;
 
         const needSub = availableSubcats.length > 0;
-        if (needSub) return has(formData.subCategory);
+        if (needSub && !has(formData.subCategory)) return false;
+
+        // If mini-subcategories are available for this subcategory, they must be selected too
+        if (miniSubcategories.length > 0 && !has(formData.miniSubcategorySlug))
+          return false;
 
         return true;
       }
@@ -691,6 +695,18 @@ export default function PostProperty() {
         if (!has(formData.propertyType)) missing.push("Property Type");
         if (availableSubcats.length > 0 && !has(formData.subCategory))
           missing.push("Sub Category");
+        if (
+          miniSubcategories.length > 0 &&
+          !has(formData.miniSubcategorySlug)
+        ) {
+          const typeLabel =
+            formData.subCategory === "commercial"
+              ? "Commercial Type"
+              : formData.subCategory === "agricultural"
+                ? "Agricultural Type"
+                : "Property Type";
+          missing.push(typeLabel);
+        }
       }
       alert(
         missing.length
@@ -1328,54 +1344,64 @@ export default function PostProperty() {
                 </div>
               )}
 
-              {/* Mini Sub Category (Dynamic - only for Commercial) */}
-              {formData.subCategory === "commercial" &&
-                miniSubcategories.length > 0 && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Commercial Type *
-                    </label>
-                    <Select
-                      value={formData.miniSubcategorySlug || ""}
-                      onValueChange={(value) =>
-                        handleInputChange("miniSubcategorySlug", value)
+              {/* Mini Sub Category (Dynamic - for any subcategory with mini-subcategories) */}
+              {miniSubcategories.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {formData.subCategory === "commercial"
+                      ? "Commercial Type"
+                      : formData.subCategory === "agricultural"
+                        ? "Agricultural Type"
+                        : "Property Type"}{" "}
+                    *
+                  </label>
+                  <Select
+                    value={formData.miniSubcategorySlug || ""}
+                    onValueChange={(value) =>
+                      handleInputChange("miniSubcategorySlug", value)
+                    }
+                    disabled={miniLoading}
+                  >
+                    <SelectTrigger
+                      className={
+                        !has(formData.miniSubcategorySlug) &&
+                        miniSubcategories.length > 0
+                          ? "border-red-300"
+                          : ""
                       }
-                      disabled={miniLoading}
                     >
-                      <SelectTrigger
-                        className={
-                          !has(formData.miniSubcategorySlug) &&
-                          miniSubcategories.length > 0
-                            ? "border-red-300"
-                            : ""
+                      <SelectValue
+                        placeholder={
+                          miniLoading
+                            ? "Loading types..."
+                            : miniSubcategories.length
+                              ? `Select ${formData.subCategory === "commercial" ? "commercial" : formData.subCategory === "agricultural" ? "agricultural" : "property"} type`
+                              : "No types available"
                         }
-                      >
-                        <SelectValue
-                          placeholder={
-                            miniLoading
-                              ? "Loading types..."
-                              : miniSubcategories.length
-                                ? "Select commercial type"
-                                : "No types available"
-                          }
-                        />
-                      </SelectTrigger>
-                      <SelectContent className="z-[10050] max-h-[60vh] overscroll-contain z-raise">
-                        {miniSubcategories.map((mini) => (
-                          <SelectItem key={mini.slug} value={mini.slug}>
-                            {mini.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {!has(formData.miniSubcategorySlug) &&
-                      miniSubcategories.length > 0 && (
-                        <p className="text-red-500 text-xs mt-1">
-                          Please select a commercial type
-                        </p>
-                      )}
-                  </div>
-                )}
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="z-[10050] max-h-[60vh] overscroll-contain z-raise">
+                      {miniSubcategories.map((mini) => (
+                        <SelectItem key={mini.slug} value={mini.slug}>
+                          {mini.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {!has(formData.miniSubcategorySlug) &&
+                    miniSubcategories.length > 0 && (
+                      <p className="text-red-500 text-xs mt-1">
+                        Please select a{" "}
+                        {formData.subCategory === "commercial"
+                          ? "commercial"
+                          : formData.subCategory === "agricultural"
+                            ? "agricultural"
+                            : "property"}{" "}
+                        type
+                      </p>
+                    )}
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
