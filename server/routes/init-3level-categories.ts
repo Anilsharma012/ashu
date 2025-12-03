@@ -293,13 +293,18 @@ const seedCategories: CategoryData[] = [
   },
 ];
 
-export const initializeCategoriesWithMinis: RequestHandler = async (req, res) => {
+export const initializeCategoriesWithMinis: RequestHandler = async (
+  req,
+  res,
+) => {
   try {
     const db = getDatabase();
     const { force = false } = req.body;
 
     // Check if categories already exist
-    const existingCategories = await db.collection("categories").countDocuments();
+    const existingCategories = await db
+      .collection("categories")
+      .countDocuments();
     if (existingCategories > 0 && !force) {
       return res.json({
         success: true,
