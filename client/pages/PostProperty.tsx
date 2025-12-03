@@ -360,6 +360,7 @@ export default function PostProperty() {
         if (data?.data && Array.isArray(data.data)) {
           // Map mini-subcategories to simple format
           const minis = data.data.map((m: any) => ({
+            _id: m._id,
             name: m.name,
             slug: m.slug,
           }));
