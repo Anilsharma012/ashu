@@ -84,6 +84,7 @@ export const getProperties: RequestHandler = async (req, res) => {
     const {
       propertyType: qPropertyType,
       subCategory,
+      miniSubcategoryId,
       priceType,
       category: qCategory,
       sector,
