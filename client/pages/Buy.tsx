@@ -207,6 +207,7 @@ export default function Buy() {
     const specialCategories: Record<string, string> = {
       commercial: "/commercial",
       agricultural: "/agricultural",
+      agriculture: "/agricultural",
       "co-living": "/co-living",
       "pg-co-living": "/pg-co-living",
     };
