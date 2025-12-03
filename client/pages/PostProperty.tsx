@@ -422,6 +422,46 @@ export default function PostProperty() {
     return () => clearTimeout(timeoutId);
   }, [formData.location.area]);
 
+  // Fetch properties from selected mini-subcategory
+  useEffect(() => {
+    if (!formData.miniSubcategorySlug) {
+      setMiniSubcategoryProperties([]);
+      return;
+    }
+
+    const fetchMiniSubcategoryProperties = async () => {
+      try {
+        setMiniPropertiesLoading(true);
+        const response = await fetch(
+          `/api/properties?miniSubcategoryId=${encodeURIComponent(formData.miniSubcategorySlug)}&limit=8&status=active`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.data?.properties && Array.isArray(data.data.properties)) {
+            setMiniSubcategoryProperties(data.data.properties);
+          } else {
+            setMiniSubcategoryProperties([]);
+          }
+        } else {
+          setMiniSubcategoryProperties([]);
+        }
+      } catch (error) {
+        console.warn("Failed to fetch mini-subcategory properties:", error);
+        setMiniSubcategoryProperties([]);
+      } finally {
+        setMiniPropertiesLoading(false);
+      }
+    };
+
+    fetchMiniSubcategoryProperties();
+  }, [formData.miniSubcategorySlug]);
+
   // Derivations
   const selectedCategory = categories.find(
     (c) => c.slug === formData.propertyType,
