@@ -148,9 +148,7 @@ export default function Commercial() {
   ];
 
   const handleMiniClick = (mini: MiniSubcategory) => {
-    navigate(
-      `/listings?category=commercial&miniSubcategory=${mini.slug}`,
-    );
+    navigate(`/commercial/${mini.slug}`);
   };
 
   if (loading) {
