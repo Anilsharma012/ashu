@@ -695,6 +695,15 @@ export default function PostProperty() {
         if (!has(formData.propertyType)) missing.push("Property Type");
         if (availableSubcats.length > 0 && !has(formData.subCategory))
           missing.push("Sub Category");
+        if (miniSubcategories.length > 0 && !has(formData.miniSubcategorySlug)) {
+          const typeLabel =
+            formData.subCategory === "commercial"
+              ? "Commercial Type"
+              : formData.subCategory === "agricultural"
+                ? "Agricultural Type"
+                : "Property Type";
+          missing.push(typeLabel);
+        }
       }
       alert(
         missing.length
