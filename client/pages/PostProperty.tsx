@@ -421,9 +421,6 @@ export default function PostProperty() {
       subcatSlug: string,
     ): Promise<string | null> => {
       try {
-        console.log(
-          `Fetching subcategory details for ${categorySlug}/${subcatSlug}`,
-        );
         const response = await fetch(
           `/api/categories/${categorySlug}?withSub=true`,
           {
@@ -444,18 +441,12 @@ export default function PostProperty() {
               (sc: any) => sc.slug === subcatSlug,
             );
             if (foundSubcat && foundSubcat._id) {
-              console.log(
-                "Found subcategory _id:",
-                foundSubcat._id,
-                "for slug:",
-                subcatSlug,
-              );
               return foundSubcat._id;
             }
           }
         }
       } catch (error) {
-        console.warn("Failed to fetch subcategory details:", error);
+        // Silently fail - will retry on next attempt
       }
       return null;
     };
