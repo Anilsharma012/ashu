@@ -193,6 +193,13 @@ export default function Buy() {
       description: "Commercial properties",
       count: 0,
     },
+    {
+      id: "agricultural",
+      name: "Agricultural",
+      slug: "agricultural",
+      description: "Agricultural lands and farming properties",
+      count: 0,
+    },
   ];
 
   const handleSubcategoryClick = (subcategory: Subcategory) => {
