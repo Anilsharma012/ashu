@@ -375,18 +375,26 @@ export default function PostProperty() {
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
+        console.log("Fetching mini-subcategories for subcategory ID:", selectedSubcat._id);
+
         // Fetch mini-subcategories using public endpoint (no auth required)
         const response = await fetch(
           `/api/mini-subcategories/${selectedSubcat._id}/with-counts`,
           {
+            method: "GET",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
           },
         );
 
+        console.log("Mini-subcategories response status:", response.status);
+
         if (response.ok) {
           const data = await response.json();
+          console.log("Mini-subcategories data:", data);
+
           if (data?.data && Array.isArray(data.data)) {
             // Map mini-subcategories to simple format
             const minis = data.data.map((m: any) => ({
@@ -394,16 +402,19 @@ export default function PostProperty() {
               name: m.name,
               slug: m.slug,
             }));
+            console.log("Mapped mini-subcategories:", minis);
             setMiniSubcategories(minis);
           } else {
+            console.warn("No data returned from mini-subcategories endpoint");
             setMiniSubcategories([]);
           }
         } else {
-          console.warn("Failed to fetch mini-subcategories:", response.status, response.statusText);
+          const errorText = await response.text();
+          console.warn("Failed to fetch mini-subcategories:", response.status, response.statusText, errorText);
           setMiniSubcategories([]);
         }
       } catch (error) {
-        console.warn("Failed to fetch mini-subcategories:", error);
+        console.error("Network error fetching mini-subcategories:", error);
         setMiniSubcategories([]);
       } finally {
         setMiniLoading(false);
