@@ -98,7 +98,12 @@ interface PropertyFormData {
   };
 }
 
-type NormalizedSubcat = { name: string; slug: string; isActive?: boolean };
+type NormalizedSubcat = {
+  _id?: string;
+  name: string;
+  slug: string;
+  isActive?: boolean;
+};
 type NormalizedCategory = {
   _id?: string;
   name: string;
@@ -158,6 +163,7 @@ async function fetchDynamicCategories(): Promise<NormalizedCategory[]> {
               .map((sc: any) => {
                 if (typeof sc === "string") return { name: sc, slug: sc };
                 return {
+                  _id: sc?._id,
                   name: sc?.name ?? sc?.label ?? "",
                   slug: sc?.slug ?? sc?.value ?? "",
                   isActive: sc?.isActive,
@@ -167,6 +173,7 @@ async function fetchDynamicCategories(): Promise<NormalizedCategory[]> {
           } else if (Array.isArray(item?.children)) {
             subs = item.children
               .map((sc: any) => ({
+                _id: sc?._id,
                 name: sc?.name ?? sc?.label ?? "",
                 slug: sc?.slug ?? sc?.value ?? "",
                 isActive: sc?.isActive,
@@ -273,13 +280,19 @@ export default function PostProperty() {
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState<string | null>(null);
   const [miniSubcategories, setMiniSubcategories] = useState<
-    Array<{ name: string; slug: string }>
+    Array<{ _id?: string; name: string; slug: string }>
   >([]);
   const [miniLoading, setMiniLoading] = useState(false);
 
   // Fresh recommendations by area
   const [recommendedProperties, setRecommendedProperties] = useState<any[]>([]);
   const [recommendLoading, setRecommendLoading] = useState(false);
+
+  // Properties from selected mini-subcategory
+  const [miniSubcategoryProperties, setMiniSubcategoryProperties] = useState<
+    any[]
+  >([]);
+  const [miniPropertiesLoading, setMiniPropertiesLoading] = useState(false);
 
   const [formData, setFormData] = useState<PropertyFormData>({
     title: "",
@@ -338,6 +351,17 @@ export default function PostProperty() {
     };
   }, []);
 
+  // Derivations (computed early, before useEffect hooks that depend on them)
+  const selectedCategory = categories.find(
+    (c) => c.slug === formData.propertyType,
+  );
+
+  // Only show active subs of the selected category
+  const availableSubcats =
+    (selectedCategory?.subcategories || []).filter(
+      (sc) => sc.isActive !== false,
+    ) ?? [];
+
   // Fetch mini-subcategories when subcategory changes
   useEffect(() => {
     if (!formData.subCategory) {
@@ -345,26 +369,67 @@ export default function PostProperty() {
       return;
     }
 
+    // Find the subcategory _id from available subcategories
+    const selectedSubcat = availableSubcats.find(
+      (sc) => sc.slug === formData.subCategory,
+    );
+
+    if (!selectedSubcat || !selectedSubcat._id) {
+      setMiniSubcategories([]);
+      return;
+    }
+
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
-        // Fetch mini-subcategories using public endpoint (no auth required)
-        const data = await api.get(
-          `mini-subcategories/${formData.subCategory}/with-counts`,
+        console.log(
+          "Fetching mini-subcategories for subcategory ID:",
+          selectedSubcat._id,
         );
 
-        if (data?.data && Array.isArray(data.data)) {
-          // Map mini-subcategories to simple format
-          const minis = data.data.map((m: any) => ({
-            name: m.name,
-            slug: m.slug,
-          }));
-          setMiniSubcategories(minis);
+        // Fetch mini-subcategories using public endpoint (no auth required)
+        const response = await fetch(
+          `/api/mini-subcategories/${selectedSubcat._id}/with-counts`,
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        console.log("Mini-subcategories response status:", response.status);
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log("Mini-subcategories data:", data);
+
+          if (data?.data && Array.isArray(data.data)) {
+            // Map mini-subcategories to simple format
+            const minis = data.data.map((m: any) => ({
+              _id: m._id,
+              name: m.name,
+              slug: m.slug,
+            }));
+            console.log("Mapped mini-subcategories:", minis);
+            setMiniSubcategories(minis);
+          } else {
+            console.warn("No data returned from mini-subcategories endpoint");
+            setMiniSubcategories([]);
+          }
         } else {
+          const errorText = await response.text();
+          console.warn(
+            "Failed to fetch mini-subcategories:",
+            response.status,
+            response.statusText,
+            errorText,
+          );
           setMiniSubcategories([]);
         }
       } catch (error) {
-        console.warn("Failed to fetch mini-subcategories:", error);
+        console.error("Network error fetching mini-subcategories:", error);
         setMiniSubcategories([]);
       } finally {
         setMiniLoading(false);
@@ -372,7 +437,7 @@ export default function PostProperty() {
     };
 
     fetchMiniSubcategories();
-  }, [formData.subCategory]);
+  }, [formData.subCategory, availableSubcats]);
 
   // Fetch recommended properties by area
   useEffect(() => {
@@ -417,17 +482,61 @@ export default function PostProperty() {
     return () => clearTimeout(timeoutId);
   }, [formData.location.area]);
 
-  // Derivations
-  const selectedCategory = categories.find(
-    (c) => c.slug === formData.propertyType,
-  );
+  // Fetch properties from selected mini-subcategory
+  useEffect(() => {
+    if (!formData.miniSubcategorySlug) {
+      setMiniSubcategoryProperties([]);
+      return;
+    }
 
-  // Only show active subs of the selected category
-  const availableSubcats =
-    (selectedCategory?.subcategories || []).filter(
-      (sc) => sc.isActive !== false,
-    ) ?? [];
+    // Find the _id for the selected mini-subcategory slug
+    const selectedMini = miniSubcategories.find(
+      (m) => m.slug === formData.miniSubcategorySlug,
+    );
 
+    if (!selectedMini || !selectedMini._id) {
+      setMiniSubcategoryProperties([]);
+      return;
+    }
+
+    const fetchMiniSubcategoryProperties = async () => {
+      try {
+        setMiniPropertiesLoading(true);
+        const response = await fetch(
+          `/api/properties?miniSubcategoryId=${encodeURIComponent(selectedMini._id)}&limit=8&status=active`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          if (
+            data.success &&
+            data.data?.properties &&
+            Array.isArray(data.data.properties)
+          ) {
+            setMiniSubcategoryProperties(data.data.properties);
+          } else {
+            setMiniSubcategoryProperties([]);
+          }
+        } else {
+          setMiniSubcategoryProperties([]);
+        }
+      } catch (error) {
+        console.warn("Failed to fetch mini-subcategory properties:", error);
+        setMiniSubcategoryProperties([]);
+      } finally {
+        setMiniPropertiesLoading(false);
+      }
+    };
+
+    fetchMiniSubcategoryProperties();
+  }, [formData.miniSubcategorySlug, miniSubcategories]);
+
+  // Additional derivations
   const categoryLabel =
     selectedCategory?.name ||
     (formData.propertyType ? formData.propertyType : "");
@@ -1402,6 +1511,50 @@ export default function PostProperty() {
                     )}
                 </div>
               )}
+
+              {/* Properties from selected mini-subcategory */}
+              {has(formData.miniSubcategorySlug) &&
+                miniSubcategoryProperties.length > 0 && (
+                  <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                      Sample Properties in This Category
+                    </h3>
+                    <div className="grid grid-cols-1 gap-3">
+                      {miniSubcategoryProperties.map((property) => (
+                        <div
+                          key={property._id}
+                          className="bg-white border border-gray-200 rounded p-3 hover:border-[#C70000] transition-colors"
+                        >
+                          <div className="flex gap-3">
+                            {property.images && property.images.length > 0 && (
+                              <img
+                                src={property.images[0]}
+                                alt={property.title}
+                                className="w-16 h-16 object-cover rounded"
+                              />
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-medium text-gray-900 text-sm truncate">
+                                {property.title}
+                              </h4>
+                              <p className="text-xs text-gray-600 mt-1">
+                                {property.specifications?.bedrooms &&
+                                  `${property.specifications.bedrooms} BHK`}
+                                {property.specifications?.area &&
+                                  ` • ${property.specifications.area} sq ft`}
+                              </p>
+                              <p className="text-sm font-semibold text-[#C70000] mt-1">
+                                ₹
+                                {property.price?.toLocaleString?.() ||
+                                  property.price}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
