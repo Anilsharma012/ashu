@@ -429,11 +429,21 @@ export default function PostProperty() {
       return;
     }
 
+    // Find the _id for the selected mini-subcategory slug
+    const selectedMini = miniSubcategories.find(
+      (m) => m.slug === formData.miniSubcategorySlug,
+    );
+
+    if (!selectedMini || !selectedMini._id) {
+      setMiniSubcategoryProperties([]);
+      return;
+    }
+
     const fetchMiniSubcategoryProperties = async () => {
       try {
         setMiniPropertiesLoading(true);
         const response = await fetch(
-          `/api/properties?miniSubcategoryId=${encodeURIComponent(formData.miniSubcategorySlug)}&limit=8&status=active`,
+          `/api/properties?miniSubcategoryId=${encodeURIComponent(selectedMini._id)}&limit=8&status=active`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -460,7 +470,7 @@ export default function PostProperty() {
     };
 
     fetchMiniSubcategoryProperties();
-  }, [formData.miniSubcategorySlug]);
+  }, [formData.miniSubcategorySlug, miniSubcategories]);
 
   // Derivations
   const selectedCategory = categories.find(
