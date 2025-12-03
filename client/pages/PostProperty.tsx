@@ -273,7 +273,7 @@ export default function PostProperty() {
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState<string | null>(null);
   const [miniSubcategories, setMiniSubcategories] = useState<
-    Array<{ name: string; slug: string }>
+    Array<{ _id?: string; name: string; slug: string }>
   >([]);
   const [miniLoading, setMiniLoading] = useState(false);
 
