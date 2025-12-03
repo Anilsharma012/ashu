@@ -1448,6 +1448,45 @@ export default function PostProperty() {
                 </div>
               )}
 
+              {/* Properties from selected mini-subcategory */}
+              {has(formData.miniSubcategorySlug) && miniSubcategoryProperties.length > 0 && (
+                <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                    Sample Properties in This Category
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3">
+                    {miniSubcategoryProperties.map((property) => (
+                      <div
+                        key={property._id}
+                        className="bg-white border border-gray-200 rounded p-3 hover:border-[#C70000] transition-colors"
+                      >
+                        <div className="flex gap-3">
+                          {property.images && property.images.length > 0 && (
+                            <img
+                              src={property.images[0]}
+                              alt={property.title}
+                              className="w-16 h-16 object-cover rounded"
+                            />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-gray-900 text-sm truncate">
+                              {property.title}
+                            </h4>
+                            <p className="text-xs text-gray-600 mt-1">
+                              {property.specifications?.bedrooms && `${property.specifications.bedrooms} BHK`}
+                              {property.specifications?.area && ` • ${property.specifications.area} sq ft`}
+                            </p>
+                            <p className="text-sm font-semibold text-[#C70000] mt-1">
+                              ₹{property.price?.toLocaleString?.() || property.price}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Description *
