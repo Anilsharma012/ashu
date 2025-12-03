@@ -98,7 +98,12 @@ interface PropertyFormData {
   };
 }
 
-type NormalizedSubcat = { _id?: string; name: string; slug: string; isActive?: boolean };
+type NormalizedSubcat = {
+  _id?: string;
+  name: string;
+  slug: string;
+  isActive?: boolean;
+};
 type NormalizedCategory = {
   _id?: string;
   name: string;
@@ -284,7 +289,9 @@ export default function PostProperty() {
   const [recommendLoading, setRecommendLoading] = useState(false);
 
   // Properties from selected mini-subcategory
-  const [miniSubcategoryProperties, setMiniSubcategoryProperties] = useState<any[]>([]);
+  const [miniSubcategoryProperties, setMiniSubcategoryProperties] = useState<
+    any[]
+  >([]);
   const [miniPropertiesLoading, setMiniPropertiesLoading] = useState(false);
 
   const [formData, setFormData] = useState<PropertyFormData>({
@@ -375,7 +382,10 @@ export default function PostProperty() {
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
-        console.log("Fetching mini-subcategories for subcategory ID:", selectedSubcat._id);
+        console.log(
+          "Fetching mini-subcategories for subcategory ID:",
+          selectedSubcat._id,
+        );
 
         // Fetch mini-subcategories using public endpoint (no auth required)
         const response = await fetch(
@@ -410,7 +420,12 @@ export default function PostProperty() {
           }
         } else {
           const errorText = await response.text();
-          console.warn("Failed to fetch mini-subcategories:", response.status, response.statusText, errorText);
+          console.warn(
+            "Failed to fetch mini-subcategories:",
+            response.status,
+            response.statusText,
+            errorText,
+          );
           setMiniSubcategories([]);
         }
       } catch (error) {
@@ -498,7 +513,11 @@ export default function PostProperty() {
 
         if (response.ok) {
           const data = await response.json();
-          if (data.success && data.data?.properties && Array.isArray(data.data.properties)) {
+          if (
+            data.success &&
+            data.data?.properties &&
+            Array.isArray(data.data.properties)
+          ) {
             setMiniSubcategoryProperties(data.data.properties);
           } else {
             setMiniSubcategoryProperties([]);
@@ -1494,43 +1513,48 @@ export default function PostProperty() {
               )}
 
               {/* Properties from selected mini-subcategory */}
-              {has(formData.miniSubcategorySlug) && miniSubcategoryProperties.length > 0 && (
-                <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3">
-                    Sample Properties in This Category
-                  </h3>
-                  <div className="grid grid-cols-1 gap-3">
-                    {miniSubcategoryProperties.map((property) => (
-                      <div
-                        key={property._id}
-                        className="bg-white border border-gray-200 rounded p-3 hover:border-[#C70000] transition-colors"
-                      >
-                        <div className="flex gap-3">
-                          {property.images && property.images.length > 0 && (
-                            <img
-                              src={property.images[0]}
-                              alt={property.title}
-                              className="w-16 h-16 object-cover rounded"
-                            />
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-gray-900 text-sm truncate">
-                              {property.title}
-                            </h4>
-                            <p className="text-xs text-gray-600 mt-1">
-                              {property.specifications?.bedrooms && `${property.specifications.bedrooms} BHK`}
-                              {property.specifications?.area && ` • ${property.specifications.area} sq ft`}
-                            </p>
-                            <p className="text-sm font-semibold text-[#C70000] mt-1">
-                              ₹{property.price?.toLocaleString?.() || property.price}
-                            </p>
+              {has(formData.miniSubcategorySlug) &&
+                miniSubcategoryProperties.length > 0 && (
+                  <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                      Sample Properties in This Category
+                    </h3>
+                    <div className="grid grid-cols-1 gap-3">
+                      {miniSubcategoryProperties.map((property) => (
+                        <div
+                          key={property._id}
+                          className="bg-white border border-gray-200 rounded p-3 hover:border-[#C70000] transition-colors"
+                        >
+                          <div className="flex gap-3">
+                            {property.images && property.images.length > 0 && (
+                              <img
+                                src={property.images[0]}
+                                alt={property.title}
+                                className="w-16 h-16 object-cover rounded"
+                              />
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-medium text-gray-900 text-sm truncate">
+                                {property.title}
+                              </h4>
+                              <p className="text-xs text-gray-600 mt-1">
+                                {property.specifications?.bedrooms &&
+                                  `${property.specifications.bedrooms} BHK`}
+                                {property.specifications?.area &&
+                                  ` • ${property.specifications.area} sq ft`}
+                              </p>
+                              <p className="text-sm font-semibold text-[#C70000] mt-1">
+                                ₹
+                                {property.price?.toLocaleString?.() ||
+                                  property.price}
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
