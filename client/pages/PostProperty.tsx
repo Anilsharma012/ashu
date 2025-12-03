@@ -655,7 +655,11 @@ export default function PostProperty() {
         if (!hasBasic) return false;
 
         const needSub = availableSubcats.length > 0;
-        if (needSub) return has(formData.subCategory);
+        if (needSub && !has(formData.subCategory)) return false;
+
+        // If mini-subcategories are available for this subcategory, they must be selected too
+        if (miniSubcategories.length > 0 && !has(formData.miniSubcategorySlug))
+          return false;
 
         return true;
       }
