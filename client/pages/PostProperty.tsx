@@ -344,6 +344,17 @@ export default function PostProperty() {
     };
   }, []);
 
+  // Derivations (computed early, before useEffect hooks that depend on them)
+  const selectedCategory = categories.find(
+    (c) => c.slug === formData.propertyType,
+  );
+
+  // Only show active subs of the selected category
+  const availableSubcats =
+    (selectedCategory?.subcategories || []).filter(
+      (sc) => sc.isActive !== false,
+    ) ?? [];
+
   // Fetch mini-subcategories when subcategory changes
   useEffect(() => {
     if (!formData.subCategory) {
