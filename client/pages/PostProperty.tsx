@@ -571,14 +571,18 @@ export default function PostProperty() {
           } else {
             setIsEditMode(false);
             setEditPropertyId(null);
-            alert("Property not found or you don't have permission to edit it. Starting fresh property creation.");
+            alert(
+              "Property not found or you don't have permission to edit it. Starting fresh property creation.",
+            );
             navigate("/post-property");
           }
         } catch (error) {
           console.error("Error fetching property for edit:", error);
           setIsEditMode(false);
           setEditPropertyId(null);
-          alert("Failed to load property for editing. The property may have been deleted. Starting fresh property creation.");
+          alert(
+            "Failed to load property for editing. The property may have been deleted. Starting fresh property creation.",
+          );
           navigate("/post-property");
         }
       };
@@ -1325,52 +1329,53 @@ export default function PostProperty() {
               )}
 
               {/* Mini Sub Category (Dynamic - only for Commercial) */}
-              {formData.subCategory === "commercial" && miniSubcategories.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Commercial Type *
-                  </label>
-                  <Select
-                    value={formData.miniSubcategorySlug || ""}
-                    onValueChange={(value) =>
-                      handleInputChange("miniSubcategorySlug", value)
-                    }
-                    disabled={miniLoading}
-                  >
-                    <SelectTrigger
-                      className={
-                        !has(formData.miniSubcategorySlug) &&
-                        miniSubcategories.length > 0
-                          ? "border-red-300"
-                          : ""
+              {formData.subCategory === "commercial" &&
+                miniSubcategories.length > 0 && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Commercial Type *
+                    </label>
+                    <Select
+                      value={formData.miniSubcategorySlug || ""}
+                      onValueChange={(value) =>
+                        handleInputChange("miniSubcategorySlug", value)
                       }
+                      disabled={miniLoading}
                     >
-                      <SelectValue
-                        placeholder={
-                          miniLoading
-                            ? "Loading types..."
-                            : miniSubcategories.length
-                              ? "Select commercial type"
-                              : "No types available"
+                      <SelectTrigger
+                        className={
+                          !has(formData.miniSubcategorySlug) &&
+                          miniSubcategories.length > 0
+                            ? "border-red-300"
+                            : ""
                         }
-                      />
-                    </SelectTrigger>
-                    <SelectContent className="z-[10050] max-h-[60vh] overscroll-contain z-raise">
-                      {miniSubcategories.map((mini) => (
-                        <SelectItem key={mini.slug} value={mini.slug}>
-                          {mini.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {!has(formData.miniSubcategorySlug) &&
-                    miniSubcategories.length > 0 && (
-                      <p className="text-red-500 text-xs mt-1">
-                        Please select a commercial type
-                      </p>
-                    )}
-                </div>
-              )}
+                      >
+                        <SelectValue
+                          placeholder={
+                            miniLoading
+                              ? "Loading types..."
+                              : miniSubcategories.length
+                                ? "Select commercial type"
+                                : "No types available"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent className="z-[10050] max-h-[60vh] overscroll-contain z-raise">
+                        {miniSubcategories.map((mini) => (
+                          <SelectItem key={mini.slug} value={mini.slug}>
+                            {mini.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {!has(formData.miniSubcategorySlug) &&
+                      miniSubcategories.length > 0 && (
+                        <p className="text-red-500 text-xs mt-1">
+                          Please select a commercial type
+                        </p>
+                      )}
+                  </div>
+                )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1543,11 +1548,7 @@ export default function PostProperty() {
                                 size="sm"
                                 variant="outline"
                                 className="w-full mt-3"
-                                onClick={() =>
-                                  navigate(
-                                    `/property/${propId}`,
-                                  )
-                                }
+                                onClick={() => navigate(`/property/${propId}`)}
                               >
                                 View Details
                               </Button>
