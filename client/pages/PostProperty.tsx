@@ -506,7 +506,7 @@ export default function PostProperty() {
     };
 
     fetchMiniSubcategories();
-  }, [formData.subCategory, formData.propertyType, availableSubcats]);
+  }, [formData.subCategory, formData.propertyType]);
 
   // Fetch recommended properties by area
   useEffect(() => {
