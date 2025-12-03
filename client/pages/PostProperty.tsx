@@ -348,23 +348,18 @@ export default function PostProperty() {
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
-        // Try to fetch mini-subcategories from admin API (public endpoint if available)
-        const response = await fetch(
-          `/api/admin/mini-subcategories?subcategoryId=${formData.subCategory}`,
+        // Fetch mini-subcategories using authenticated API client
+        const data = await api.get(
+          `admin/mini-subcategories?subcategoryId=${formData.subCategory}`,
         );
 
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && Array.isArray(data.data)) {
-            // Map mini-subcategories to simple format
-            const minis = Array.isArray(data.data)
-              ? data.data.map((m: any) => ({
-                  name: m.name,
-                  slug: m.slug,
-                }))
-              : [];
-            setMiniSubcategories(minis);
-          }
+        if (data?.data && Array.isArray(data.data)) {
+          // Map mini-subcategories to simple format
+          const minis = data.data.map((m: any) => ({
+            name: m.name,
+            slug: m.slug,
+          }));
+          setMiniSubcategories(minis);
         } else {
           setMiniSubcategories([]);
         }
