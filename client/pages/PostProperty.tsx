@@ -1354,14 +1354,14 @@ export default function PostProperty() {
                         }
                       >
                         <SelectValue
-                          placeholder={
-                            miniLoading
-                              ? "Loading types..."
-                              : miniSubcategories.length
-                                ? "Select commercial type"
-                                : "No types available"
-                          }
-                        />
+                        placeholder={
+                          miniLoading
+                            ? "Loading types..."
+                            : miniSubcategories.length
+                              ? `Select ${formData.subCategory === "commercial" ? "commercial" : formData.subCategory === "agricultural" ? "agricultural" : "property"} type`
+                              : "No types available"
+                        }
+                      />
                       </SelectTrigger>
                       <SelectContent className="z-[10050] max-h-[60vh] overscroll-contain z-raise">
                         {miniSubcategories.map((mini) => (
