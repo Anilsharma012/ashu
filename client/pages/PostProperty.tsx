@@ -98,7 +98,7 @@ interface PropertyFormData {
   };
 }
 
-type NormalizedSubcat = { name: string; slug: string; isActive?: boolean };
+type NormalizedSubcat = { _id?: string; name: string; slug: string; isActive?: boolean };
 type NormalizedCategory = {
   _id?: string;
   name: string;
