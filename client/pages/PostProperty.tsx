@@ -281,6 +281,10 @@ export default function PostProperty() {
   const [recommendedProperties, setRecommendedProperties] = useState<any[]>([]);
   const [recommendLoading, setRecommendLoading] = useState(false);
 
+  // Properties from selected mini-subcategory
+  const [miniSubcategoryProperties, setMiniSubcategoryProperties] = useState<any[]>([]);
+  const [miniPropertiesLoading, setMiniPropertiesLoading] = useState(false);
+
   const [formData, setFormData] = useState<PropertyFormData>({
     title: "",
     description: "",
