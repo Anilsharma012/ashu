@@ -351,12 +351,22 @@ export default function PostProperty() {
       return;
     }
 
+    // Find the subcategory _id from available subcategories
+    const selectedSubcat = availableSubcats.find(
+      (sc) => sc.slug === formData.subCategory,
+    );
+
+    if (!selectedSubcat || !selectedSubcat._id) {
+      setMiniSubcategories([]);
+      return;
+    }
+
     const fetchMiniSubcategories = async () => {
       try {
         setMiniLoading(true);
         // Fetch mini-subcategories using public endpoint (no auth required)
         const data = await api.get(
-          `mini-subcategories/${formData.subCategory}/with-counts`,
+          `mini-subcategories/${selectedSubcat._id}/with-counts`,
         );
 
         if (data?.data && Array.isArray(data.data)) {
@@ -379,7 +389,7 @@ export default function PostProperty() {
     };
 
     fetchMiniSubcategories();
-  }, [formData.subCategory]);
+  }, [formData.subCategory, availableSubcats]);
 
   // Fetch recommended properties by area
   useEffect(() => {
