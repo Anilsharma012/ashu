@@ -495,17 +495,7 @@ export default function PostProperty() {
     fetchMiniSubcategoryProperties();
   }, [formData.miniSubcategorySlug, miniSubcategories]);
 
-  // Derivations
-  const selectedCategory = categories.find(
-    (c) => c.slug === formData.propertyType,
-  );
-
-  // Only show active subs of the selected category
-  const availableSubcats =
-    (selectedCategory?.subcategories || []).filter(
-      (sc) => sc.isActive !== false,
-    ) ?? [];
-
+  // Additional derivations
   const categoryLabel =
     selectedCategory?.name ||
     (formData.propertyType ? formData.propertyType : "");
