@@ -303,6 +303,7 @@ export default function PostProperty() {
     propertyType: "",
     subCategory: "",
     miniSubcategorySlug: "",
+    miniSubcategoryId: "",
     location: {
       area: "",
       address: "",
