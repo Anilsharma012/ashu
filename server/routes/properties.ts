@@ -520,6 +520,7 @@ export const createProperty: RequestHandler = async (req, res) => {
       title: propertyData.title,
       propertyType: propertyData.propertyType,
       subCategory: propertyData.subCategory,
+      miniSubcategoryId: propertyData.miniSubcategoryId || null,
       status: propertyData.status,
       approvalStatus: propertyData.approvalStatus,
       isApproved: propertyData.isApproved,
