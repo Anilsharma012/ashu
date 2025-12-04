@@ -1006,6 +1006,41 @@ export const updateProperty: RequestHandler = async (req, res) => {
       normalizedPropertyType = TYPE_ALIASES[normalizedPropertyType];
     }
 
+    // Handle mini-subcategory: look up ID from slug if provided
+    let miniSubcategoryIdUpdate: string | undefined = property.miniSubcategoryId;
+    const miniSubcategorySlug = req.body.miniSubcategorySlug
+      ? normSlugLocal(req.body.miniSubcategorySlug)
+      : undefined;
+
+    if (miniSubcategorySlug) {
+      try {
+        // Get the subcategory ID first
+        const normalizedSubCategory = normSlugLocal(
+          req.body.subCategory || property.subCategory,
+        );
+        const subcategory = await db.collection("subcategories").findOne({
+          slug: normalizedSubCategory,
+        });
+
+        if (subcategory) {
+          // Now look up the mini-subcategory by slug and parent subcategoryId
+          const mini = await db.collection("mini_subcategories").findOne({
+            slug: miniSubcategorySlug,
+            subcategoryId: subcategory._id?.toString(),
+          });
+
+          if (mini) {
+            miniSubcategoryIdUpdate = mini._id?.toString();
+          }
+        }
+      } catch (err) {
+        console.warn(
+          "Failed to look up mini-subcategory during update:",
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+
     // Prepare update data
     const updateData: any = {
       title: req.body.title || property.title,
@@ -1014,6 +1049,7 @@ export const updateProperty: RequestHandler = async (req, res) => {
       priceType: req.body.priceType || property.priceType,
       propertyType: normalizedPropertyType,
       subCategory: normSlugLocal(req.body.subCategory || property.subCategory),
+      ...(miniSubcategoryIdUpdate ? { miniSubcategoryId: miniSubcategoryIdUpdate } : {}),
       location,
       specifications: {
         ...specifications,
