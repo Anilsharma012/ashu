@@ -72,6 +72,7 @@ interface PropertyFormData {
   propertyType: string; // slug
   subCategory: string; // slug
   miniSubcategorySlug?: string; // slug for mini-subcategory (optional)
+  miniSubcategoryId?: string; // ID for mini-subcategory (optional)
   location: {
     area: string;
     address: string;
@@ -302,6 +303,7 @@ export default function PostProperty() {
     propertyType: "",
     subCategory: "",
     miniSubcategorySlug: "",
+    miniSubcategoryId: "",
     location: {
       area: "",
       address: "",
@@ -370,26 +372,18 @@ export default function PostProperty() {
     }
 
     // Find the subcategory _id from available subcategories
-    const selectedSubcat = availableSubcats.find(
+    let selectedSubcat = availableSubcats.find(
       (sc) => sc.slug === formData.subCategory,
     );
 
-    if (!selectedSubcat || !selectedSubcat._id) {
-      setMiniSubcategories([]);
-      return;
-    }
-
-    const fetchMiniSubcategories = async () => {
+    // Helper function to fetch mini-subcategories by ID
+    const doFetchMiniSubcategories = async (subcatId: string) => {
       try {
         setMiniLoading(true);
-        console.log(
-          "Fetching mini-subcategories for subcategory ID:",
-          selectedSubcat._id,
-        );
 
         // Fetch mini-subcategories using public endpoint (no auth required)
         const response = await fetch(
-          `/api/mini-subcategories/${selectedSubcat._id}/with-counts`,
+          `/api/mini-subcategories/${subcatId}/with-counts`,
           {
             method: "GET",
             credentials: "include",
@@ -399,11 +393,8 @@ export default function PostProperty() {
           },
         );
 
-        console.log("Mini-subcategories response status:", response.status);
-
         if (response.ok) {
           const data = await response.json();
-          console.log("Mini-subcategories data:", data);
 
           if (data?.data && Array.isArray(data.data)) {
             // Map mini-subcategories to simple format
@@ -412,32 +403,82 @@ export default function PostProperty() {
               name: m.name,
               slug: m.slug,
             }));
-            console.log("Mapped mini-subcategories:", minis);
             setMiniSubcategories(minis);
           } else {
-            console.warn("No data returned from mini-subcategories endpoint");
             setMiniSubcategories([]);
           }
         } else {
-          const errorText = await response.text();
-          console.warn(
-            "Failed to fetch mini-subcategories:",
-            response.status,
-            response.statusText,
-            errorText,
-          );
           setMiniSubcategories([]);
         }
       } catch (error) {
-        console.error("Network error fetching mini-subcategories:", error);
         setMiniSubcategories([]);
       } finally {
         setMiniLoading(false);
       }
     };
 
+    // Helper function to fetch subcategory with full details including _id
+    const fetchSubcategoryDetails = async (
+      categorySlug: string,
+      subcatSlug: string,
+    ): Promise<string | null> => {
+      try {
+        const response = await fetch(
+          `/api/categories/${categorySlug}?withSub=true`,
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (response.ok) {
+          const categoryData = await response.json();
+          const data = categoryData?.data || categoryData;
+
+          if (data && Array.isArray(data.subcategories)) {
+            const foundSubcat = data.subcategories.find(
+              (sc: any) => sc.slug === subcatSlug,
+            );
+            if (foundSubcat && foundSubcat._id) {
+              return foundSubcat._id;
+            }
+          }
+        }
+      } catch (error) {
+        // Silently fail - will retry on next attempt
+      }
+      return null;
+    };
+
+    const fetchMiniSubcategories = async () => {
+      let subcatId = selectedSubcat?._id;
+
+      // If _id is missing, try to fetch it
+      if (!subcatId && selectedSubcat) {
+        subcatId = await fetchSubcategoryDetails(
+          formData.propertyType,
+          formData.subCategory,
+        );
+
+        if (subcatId) {
+          // Update selectedSubcat with the fetched _id
+          selectedSubcat = { ...selectedSubcat, _id: subcatId };
+        }
+      }
+
+      // If we have a valid _id, fetch mini-subcategories
+      if (subcatId) {
+        await doFetchMiniSubcategories(subcatId);
+      } else {
+        setMiniSubcategories([]);
+      }
+    };
+
     fetchMiniSubcategories();
-  }, [formData.subCategory, availableSubcats]);
+  }, [formData.subCategory, formData.propertyType]);
 
   // Fetch recommended properties by area
   useEffect(() => {
@@ -895,6 +936,9 @@ export default function PostProperty() {
       submitData.append("priceType", formData.priceType);
       submitData.append("propertyType", formData.propertyType); // slug
       submitData.append("subCategory", formData.subCategory); // slug
+      if (formData.miniSubcategorySlug) {
+        submitData.append("miniSubcategorySlug", formData.miniSubcategorySlug);
+      }
       submitData.append("location", JSON.stringify(formData.location));
       submitData.append(
         "specifications",
@@ -1466,9 +1510,19 @@ export default function PostProperty() {
                   </label>
                   <Select
                     value={formData.miniSubcategorySlug || ""}
-                    onValueChange={(value) =>
-                      handleInputChange("miniSubcategorySlug", value)
-                    }
+                    onValueChange={(value) => {
+                      handleInputChange("miniSubcategorySlug", value);
+                      // Also find and set the ID
+                      const selectedMini = miniSubcategories.find(
+                        (m) => m.slug === value,
+                      );
+                      if (selectedMini?._id) {
+                        handleInputChange(
+                          "miniSubcategoryId",
+                          selectedMini._id,
+                        );
+                      }
+                    }}
                     disabled={miniLoading}
                   >
                     <SelectTrigger
