@@ -936,6 +936,9 @@ export default function PostProperty() {
       submitData.append("priceType", formData.priceType);
       submitData.append("propertyType", formData.propertyType); // slug
       submitData.append("subCategory", formData.subCategory); // slug
+      if (formData.miniSubcategorySlug) {
+        submitData.append("miniSubcategorySlug", formData.miniSubcategorySlug);
+      }
       submitData.append("location", JSON.stringify(formData.location));
       submitData.append(
         "specifications",
