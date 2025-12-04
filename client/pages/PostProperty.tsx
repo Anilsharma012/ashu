@@ -1507,9 +1507,16 @@ export default function PostProperty() {
                   </label>
                   <Select
                     value={formData.miniSubcategorySlug || ""}
-                    onValueChange={(value) =>
-                      handleInputChange("miniSubcategorySlug", value)
-                    }
+                    onValueChange={(value) => {
+                      handleInputChange("miniSubcategorySlug", value);
+                      // Also find and set the ID
+                      const selectedMini = miniSubcategories.find(
+                        (m) => m.slug === value,
+                      );
+                      if (selectedMini?._id) {
+                        handleInputChange("miniSubcategoryId", selectedMini._id);
+                      }
+                    }}
                     disabled={miniLoading}
                   >
                     <SelectTrigger
