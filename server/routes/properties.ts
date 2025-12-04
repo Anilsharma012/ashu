@@ -474,6 +474,7 @@ export const createProperty: RequestHandler = async (req, res) => {
       priceType: req.body.priceType,
       propertyType: normalizedPropertyType,
       subCategory: normSlug(req.body.subCategory),
+      ...(miniSubcategoryId ? { miniSubcategoryId } : {}),
       location,
       specifications: {
         ...specifications,
