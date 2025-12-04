@@ -423,6 +423,39 @@ export const createProperty: RequestHandler = async (req, res) => {
       normalizedPropertyType = TYPE_ALIASES[normalizedPropertyType];
     }
 
+    // Handle mini-subcategory: look up ID from slug if provided
+    let miniSubcategoryId: string | undefined = undefined;
+    const miniSubcategorySlug = req.body.miniSubcategorySlug
+      ? normSlug(req.body.miniSubcategorySlug)
+      : undefined;
+
+    if (miniSubcategorySlug) {
+      try {
+        // Get the subcategory ID first
+        const normalizedSubCategory = normSlug(req.body.subCategory);
+        const subcategory = await db.collection("subcategories").findOne({
+          slug: normalizedSubCategory,
+        });
+
+        if (subcategory) {
+          // Now look up the mini-subcategory by slug and parent subcategoryId
+          const mini = await db.collection("mini_subcategories").findOne({
+            slug: miniSubcategorySlug,
+            subcategoryId: subcategory._id?.toString(),
+          });
+
+          if (mini) {
+            miniSubcategoryId = mini._id?.toString();
+          }
+        }
+      } catch (err) {
+        console.warn(
+          "Failed to look up mini-subcategory:",
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+
     const propertyData: Omit<Property, "_id"> & {
       packageId?: string;
       isApproved?: boolean;
