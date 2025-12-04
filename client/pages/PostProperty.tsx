@@ -1517,7 +1517,10 @@ export default function PostProperty() {
                         (m) => m.slug === value,
                       );
                       if (selectedMini?._id) {
-                        handleInputChange("miniSubcategoryId", selectedMini._id);
+                        handleInputChange(
+                          "miniSubcategoryId",
+                          selectedMini._id,
+                        );
                       }
                     }}
                     disabled={miniLoading}

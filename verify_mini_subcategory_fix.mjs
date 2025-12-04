@@ -75,7 +75,9 @@ async function verifyMiniSubcategoryFix() {
         .countDocuments({ miniSubcategoryId: factoryMini._id.toString() });
 
       if (factoryProperties > 0) {
-        console.log(`✅ Found ${factoryProperties} properties in Factory category!`);
+        console.log(
+          `✅ Found ${factoryProperties} properties in Factory category!`,
+        );
         const firstProperty = await db
           .collection("properties")
           .findOne({ miniSubcategoryId: factoryMini._id.toString() });

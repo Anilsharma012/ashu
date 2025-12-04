@@ -1007,7 +1007,8 @@ export const updateProperty: RequestHandler = async (req, res) => {
     }
 
     // Handle mini-subcategory: look up ID from slug if provided
-    let miniSubcategoryIdUpdate: string | undefined = property.miniSubcategoryId;
+    let miniSubcategoryIdUpdate: string | undefined =
+      property.miniSubcategoryId;
     const miniSubcategorySlug = req.body.miniSubcategorySlug
       ? normSlugLocal(req.body.miniSubcategorySlug)
       : undefined;
@@ -1049,7 +1050,9 @@ export const updateProperty: RequestHandler = async (req, res) => {
       priceType: req.body.priceType || property.priceType,
       propertyType: normalizedPropertyType,
       subCategory: normSlugLocal(req.body.subCategory || property.subCategory),
-      ...(miniSubcategoryIdUpdate ? { miniSubcategoryId: miniSubcategoryIdUpdate } : {}),
+      ...(miniSubcategoryIdUpdate
+        ? { miniSubcategoryId: miniSubcategoryIdUpdate }
+        : {}),
       location,
       specifications: {
         ...specifications,
