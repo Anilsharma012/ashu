@@ -72,6 +72,7 @@ interface PropertyFormData {
   propertyType: string; // slug
   subCategory: string; // slug
   miniSubcategorySlug?: string; // slug for mini-subcategory (optional)
+  miniSubcategoryId?: string; // ID for mini-subcategory (optional)
   location: {
     area: string;
     address: string;
